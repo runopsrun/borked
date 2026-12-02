@@ -74,8 +74,11 @@ cp /src/branding/accent_palette_dark "$top/SOURCES/accent_palette_dark"
 cp /src/branding/accent_palette_light "$top/SOURCES/accent_palette_light"
 cp /src/branding/quickshell/shell.qml "$top/SOURCES/shell.qml"
 cp /src/branding/borked-quickshell.service "$top/SOURCES/borked-quickshell.service"
-cp /src/branding/hypr/hyprland.conf "$top/SOURCES/hyprland.conf"
+cp /src/branding/hypr/hyprland.lua "$top/SOURCES/hyprland.lua"
 cp /src/branding/hypr/hyprpaper.conf "$top/SOURCES/hyprpaper.conf"
+tar -C /src/branding/hypr -cf "$top/SOURCES/hypr-themes.tar" themes
+cp /src/branding/hypr/waybar-config.jsonc "$top/SOURCES/waybar-config.jsonc"
+cp /src/branding/hypr/wofi-config "$top/SOURCES/wofi-config"
 cp /src/specs/*.spec "$top/SPECS/"
 tar -C /src/apps --exclude __pycache__ --exclude '*.pyc' -cf "$top/SOURCES/borked-apps.tar" .
 

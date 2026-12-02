@@ -1,6 +1,6 @@
 Name:           borked-release
 Version:        1
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Borked release identity
 License:        MIT
 URL:            https://projectborked.com
@@ -75,6 +75,8 @@ fi
 /etc/dnf/protected.d/borked.conf
 
 %changelog
+* Sat Nov 28 2026 Borked <dev@borked.invalid> - 1-5
+- Require hyprland-guiutils and hyprland.lua in borked-selfcheck.
 * Sat Nov 28 2026 Borked <dev@borked.invalid> - 1-4
 - Require getenforce=Enforcing in borked-selfcheck and update package URL.
 * Thu Nov 26 2026 Borked OS <dev@borked.invalid> - 1-3

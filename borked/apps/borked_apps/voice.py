@@ -78,6 +78,7 @@ USAGE = """Borked. Beautifully broken.
   borked apps     optional software. hope you're sure.
   borked duo      write Duo Unix keys. optionally wire SSH.
   borked kiwi     Cytrence Kiwi, in an Ubuntu distrobox.
+  borked theme    switch the Hyprland look. or install more.
 
 That's the list. It will get longer. Unfortunately.
 """
@@ -133,6 +134,37 @@ KIWI_GROUP = (
 KIWI_DONE = (
     "Cytrence Kiwi is in the {name} box. Launcher is {path}.",
     "{path} starts Kiwi inside {name}. Plug the dongle in after you log back in.",
+)
+
+THEME_USAGE = """borked theme — the Hyprland look.
+
+  borked theme                  pick from a list
+  borked theme --list           list them, mark the active one
+  borked theme apply <name>     switch now (reloads a running session)
+  borked theme install <name>   fetch an extra theme from the project repo
+
+The six palettes ship in the image. `install` pulls more from the repo as
+the current file. Not pinned, not signed. You trust your own taste.
+"""
+
+THEME_APPLIED = (
+    "{label} is on. If the bar looks the same, waybar just needed a beat.",
+    "Applied {label}. The wallpaper agrees with you for once.",
+)
+
+THEME_INSTALLED = (
+    "{label} is in ~/.config/hypr/themes. It's not the base image's problem anymore.",
+    "Downloaded {label}. Somewhere a vendor is relieved.",
+)
+
+THEME_PRESENT = (
+    "{name} is already here. Applying it again, for the attention.",
+    "That one's installed. Try to look surprised.",
+)
+
+THEME_CHOICE = (
+    "Pick a number:",
+    "Choose:",
 )
 
 

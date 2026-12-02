@@ -48,6 +48,7 @@ upower
 # Optional session. Same greeter; the installer picks the default.
 # Packages come from repos/hyprland.repo (nett00n/hyprland COPR).
 hyprland
+hyprland-guiutils
 xdg-desktop-portal-hyprland
 waybar
 wofi

@@ -7,6 +7,7 @@ import sys
 from borked_apps.catalog import load
 from borked_apps.duo import run as duo_run
 from borked_apps.kiwi import run as kiwi_run
+from borked_apps.theme import run as theme_run
 from borked_apps.tui import pick, run_install
 from borked_apps.voice import USAGE
 
@@ -23,7 +24,9 @@ def main(argv: list[str] | None = None) -> int:
         return duo_run(rest)
     if command == "kiwi":
         return kiwi_run(rest)
-    print(f"borked: '{command}' is not a thing. Try `borked apps`, `borked duo`, or `borked kiwi`.")
+    if command == "theme":
+        return theme_run(rest)
+    print(f"borked: '{command}' is not a thing. Try `borked apps`, `borked duo`, `borked kiwi`, or `borked theme`.")
     return 2
 
 

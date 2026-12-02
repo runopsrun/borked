@@ -24,6 +24,42 @@ _WALLPAPER = """(
 )
 """
 
+_HYPR_SHARE = "usr/share/borked/hypr"
+_DEFAULT_THEME = "borked"
+_DEFAULT_THEME_WALLPAPER = f"/usr/share/borked/hypr/themes/{_DEFAULT_THEME}/wallpaper.png"
+
+
+def _install_hyprland(root: str, config_dir: str, xkb: str) -> None:
+    # Hyprland users get the default theme wired up. `borked theme` can
+    # swap it later. hyprland.lua requires "theme" (theme.lua); the
+    # waybar/wofi configs are shared, their style.css comes from the theme.
+    hypr = os.path.join(config_dir, "hypr")
+    os.makedirs(hypr, exist_ok=True)
+    share = os.path.join(root, _HYPR_SHARE)
+    themes = os.path.join(share, "themes")
+
+    lua = Path(share, "hyprland.lua").read_text().replace(
+        'kb_layout    = "us"', f'kb_layout    = "{xkb}"', 1
+    )
+    _write(os.path.join(hypr, "hyprland.lua"), lua)
+    _write(os.path.join(hypr, "theme.lua"), Path(themes, _DEFAULT_THEME, "colors.lua").read_text())
+    _write(os.path.join(hypr, "theme-active"), _DEFAULT_THEME + "\n")
+    _write(os.path.join(hypr, "hyprpaper.conf"), Path(share, "hyprpaper.conf").read_text())
+    lock = Path(themes, _DEFAULT_THEME, "hyprlock.conf").read_text().replace(
+        "%WALLPAPER%", _DEFAULT_THEME_WALLPAPER
+    )
+    _write(os.path.join(hypr, "hyprlock.conf"), lock)
+
+    waybar = os.path.join(config_dir, "waybar")
+    os.makedirs(waybar, exist_ok=True)
+    _write(os.path.join(waybar, "config.jsonc"), Path(share, "waybar", "config.jsonc").read_text())
+    _write(os.path.join(waybar, "style.css"), Path(themes, _DEFAULT_THEME, "waybar.css").read_text())
+
+    wofi = os.path.join(config_dir, "wofi")
+    os.makedirs(wofi, exist_ok=True)
+    _write(os.path.join(wofi, "config"), Path(share, "wofi", "config").read_text())
+    _write(os.path.join(wofi, "style.css"), Path(themes, _DEFAULT_THEME, "wofi.css").read_text())
+
 
 def _token(value: str) -> bool:
     return bool(value) and all(ch.isalnum() or ch in "_.@-" for ch in value)
@@ -159,15 +195,7 @@ def configure(root: str, cfg: Config, layout: Layout, fs_uuid: str) -> None:
     os.makedirs(background, exist_ok=True)
     Path(os.path.join(background, "all")).write_text(_WALLPAPER)
     if cfg.desktop == "hyprland":
-        hypr = os.path.join(config_dir, "hypr")
-        os.makedirs(hypr, exist_ok=True)
-        for name in ("hyprland.conf", "hyprpaper.conf"):
-            src = Path(root) / "usr/share/borked/hypr" / name
-            if src.is_file():
-                text = src.read_text()
-                if name == "hyprland.conf":
-                    text = text.replace("kb_layout = us", f"kb_layout = {xkb}", 1)
-                Path(hypr, name).write_text(text)
+        _install_hyprland(root, config_dir, xkb)
     run(
         [
             "chroot",

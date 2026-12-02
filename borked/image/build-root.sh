@@ -66,7 +66,7 @@ mkdir -p "$mnt"
 mount -o compress-force=zstd:3 "$loop" "$mnt"
 btrfs subvolume create "$sysroot"
 install -d "$sysroot/etc/dracut.conf.d"
-printf '%s\n' 'hostonly="no"' 'hostonly_cmdline="no"' >"$sysroot/etc/dracut.conf.d/99-borked.conf"
+printf '%s\n' 'hostonly="no"' 'hostonly_cmdline="no"' 'dracut_rescue_image="no"' >"$sysroot/etc/dracut.conf.d/99-borked.conf"
 
 mapfile -t packages < <(grep -vE '^[[:space:]]*(#|$)' /src/packages/lock)
 mapfile -t excludes < <(grep -vE '^[[:space:]]*(#|$)' /src/packages/exclude.list)
@@ -210,6 +210,8 @@ systemctl --root="$sysroot" enable cosmic-greeter.service
 systemctl --root="$sysroot" enable cosmic-greeter-daemon.service
 systemctl --root="$sysroot" enable NetworkManager.service
 systemctl --root="$sysroot" enable bluetooth.service
+systemctl --root="$sysroot" disable NetworkManager-wait-online.service || true
+systemctl --root="$sysroot" disable flatpak-add-fedora-repos.service || true
 systemctl --root="$sysroot" set-default graphical.target
 
 install -D -m 0644 /src/repos/flathub.flatpakrepo "$sysroot/usr/share/borked/flathub.flatpakrepo"

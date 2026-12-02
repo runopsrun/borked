@@ -9,6 +9,10 @@ rm -f /etc/mtab
 mount -n -t proc proc /proc
 mount -n -t sysfs sys /sys
 mount -n -t devtmpfs dev /dev
+ln -sfn /proc/self/fd /dev/fd
+ln -sfn /proc/self/fd/0 /dev/stdin
+ln -sfn /proc/self/fd/1 /dev/stdout
+ln -sfn /proc/self/fd/2 /dev/stderr
 # devtmpfs replaces /dev, so the pts directory has to be created after that.
 mkdir -p /dev/pts
 mount -n -t devpts devpts /dev/pts

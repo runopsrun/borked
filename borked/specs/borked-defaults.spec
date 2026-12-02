@@ -1,6 +1,6 @@
 Name:           borked-defaults
 Version:        1
-Release:        7%{?dist}
+Release:        11%{?dist}
 Summary:        Borked wallpaper, theme seed, and Quickshell bar
 License:        MIT
 URL:            https://projectborked.com
@@ -11,27 +11,37 @@ Source1:        accent_palette_dark
 Source2:        accent_palette_light
 Source3:        shell.qml
 Source4:        borked-quickshell.service
-Source5:        hyprland.conf
-Source6:        hyprpaper.conf
+Source5:        hyprpaper.conf
+Source6:        hyprland.lua
+Source7:        hypr-themes.tar
+Source8:        waybar-config.jsonc
+Source9:        wofi-config
 
 %description
 Wallpaper, a COSMIC accent-palette seed, the Quickshell top bar, and
 Hyprland session defaults the installer copies for that desktop choice.
-The COSMIC panel list keeps the dock. Nothing is copied into /etc/skel.
+Hyprland themes ship under /usr/share/borked/hypr/themes; `borked theme`
+lists and applies them. The COSMIC panel list keeps the dock. Nothing is
+copied into /etc/skel.
 
 %install
 install -d -m 0755 %{buildroot}/usr/share/backgrounds/borked
 install -d -m 0755 %{buildroot}/usr/share/borked/cosmic
 install -d -m 0755 %{buildroot}/usr/share/borked/quickshell
 install -d -m 0755 %{buildroot}/usr/share/borked/hypr
+install -d -m 0755 %{buildroot}/usr/share/borked/hypr/waybar
+install -d -m 0755 %{buildroot}/usr/share/borked/hypr/wofi
 install -d -m 0755 %{buildroot}/usr/lib/systemd/user/cosmic-session.target.wants
 install -m 0644 %{SOURCE0} %{buildroot}/usr/share/backgrounds/borked/default.png
 install -m 0644 %{SOURCE1} %{buildroot}/usr/share/borked/cosmic/accent_palette_dark
 install -m 0644 %{SOURCE2} %{buildroot}/usr/share/borked/cosmic/accent_palette_light
 install -m 0644 %{SOURCE3} %{buildroot}/usr/share/borked/quickshell/shell.qml
 install -m 0644 %{SOURCE4} %{buildroot}/usr/lib/systemd/user/borked-quickshell.service
-install -m 0644 %{SOURCE5} %{buildroot}/usr/share/borked/hypr/hyprland.conf
-install -m 0644 %{SOURCE6} %{buildroot}/usr/share/borked/hypr/hyprpaper.conf
+install -m 0644 %{SOURCE5} %{buildroot}/usr/share/borked/hypr/hyprpaper.conf
+install -m 0644 %{SOURCE6} %{buildroot}/usr/share/borked/hypr/hyprland.lua
+tar -C %{buildroot}/usr/share/borked/hypr -xf %{SOURCE7}
+install -m 0644 %{SOURCE8} %{buildroot}/usr/share/borked/hypr/waybar/config.jsonc
+install -m 0644 %{SOURCE9} %{buildroot}/usr/share/borked/hypr/wofi/config
 ln -s ../borked-quickshell.service %{buildroot}/usr/lib/systemd/user/cosmic-session.target.wants/borked-quickshell.service
 
 %files
@@ -39,8 +49,11 @@ ln -s ../borked-quickshell.service %{buildroot}/usr/lib/systemd/user/cosmic-sess
 /usr/share/borked/cosmic/accent_palette_dark
 /usr/share/borked/cosmic/accent_palette_light
 /usr/share/borked/quickshell/shell.qml
-/usr/share/borked/hypr/hyprland.conf
+/usr/share/borked/hypr/hyprland.lua
 /usr/share/borked/hypr/hyprpaper.conf
+/usr/share/borked/hypr/themes
+/usr/share/borked/hypr/waybar/config.jsonc
+/usr/share/borked/hypr/wofi/config
 /usr/lib/systemd/user/borked-quickshell.service
 /usr/lib/systemd/user/cosmic-session.target.wants/borked-quickshell.service
 
@@ -51,6 +64,14 @@ if [ -f "$entries" ]; then
 fi
 
 %changelog
+* Mon Nov 30 2026 Borked <dev@borked.invalid> - 1-11
+- Ground the Borked Hyprland theme in the brand background colors and wallpaper.
+* Mon Nov 30 2026 Borked <dev@borked.invalid> - 1-10
+- Ship six Hyprland themes plus waybar and wofi base configs.
+* Mon Nov 30 2026 Borked <dev@borked.invalid> - 1-9
+- Hyprland 0.57 reads hyprland.lua. The legacy conf is not installed.
+* Sat Nov 28 2026 Borked <dev@borked.invalid> - 1-8
+- Ship Hyprland 0.57 Lua defaults (hyprland.lua) and hyprpaper 0.8 block config.
 * Sat Nov 28 2026 Borked <dev@borked.invalid> - 1-7
 - Share the nmcli link probe across screens and terminate only the current session on logout.
 * Thu Nov 26 2026 Borked OS <dev@borked.invalid> - 1-6

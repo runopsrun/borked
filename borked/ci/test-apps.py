@@ -1,6 +1,7 @@
 """Catalog shape. Does not install anything."""
 
 import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -77,6 +78,7 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(main(["apps", "--list"]), 0)
         self.assertEqual(main(["duo", "--help"]), 0)
         self.assertEqual(main(["kiwi", "--help"]), 0)
+        self.assertEqual(main(["theme", "--help"]), 0)
         self.assertTrue(any("never mind" in line for line in OK))
 
     def test_kiwi_link_and_checksum(self) -> None:
@@ -187,6 +189,29 @@ class InstallerHelpersTest(unittest.TestCase):
         self.assertTrue(install_tui._is_reserved_user("root"))
         self.assertTrue(install_tui._is_reserved_user("cosmic-greeter"))
         self.assertFalse(install_tui._is_reserved_user("borked_user_test_xyz"))
+
+    def test_hyprland_defaults_present(self) -> None:
+        lua = (ROOT / "branding/hypr/hyprland.lua").read_text()
+        self.assertIn('kb_layout    = "us"', lua)
+        self.assertIn("cosmic-term", lua)
+        self.assertIn('require("theme")', lua)
+        self.assertIn("hl.config(", lua)
+        paper = (ROOT / "branding/hypr/hyprpaper.conf").read_text()
+        self.assertIn("wallpaper {", paper)
+        self.assertIn("/usr/share/borked/hypr/themes/borked/wallpaper.png", paper)
+        themes = ROOT / "branding/hypr/themes"
+        index = json.loads((themes / "index.json").read_text())
+        self.assertEqual([entry["id"] for entry in index], [
+            "borked", "nord", "catppuccin", "gruvbox", "tokyo-night", "solarized",
+        ])
+        for entry in index:
+            self.assertTrue((themes / entry["id"] / "colors.lua").is_file(), entry["id"])
+            self.assertTrue((themes / entry["id"] / "wallpaper.png").is_file(), entry["id"])
+            self.assertTrue((themes / entry["id"] / "waybar.css").is_file(), entry["id"])
+            self.assertTrue((themes / entry["id"] / "wofi.css").is_file(), entry["id"])
+            self.assertTrue((themes / entry["id"] / "hyprlock.conf").is_file(), entry["id"])
+        colors = (themes / "borked" / "colors.lua").read_text()
+        self.assertIn("rgba(ff3d81ee)", colors)
 
 
 if __name__ == "__main__":

@@ -206,7 +206,7 @@ def _fill_esp(root: str, efi_src: str, payload: str, layout: Layout, fs_uuid: st
         "GRUB_CMDLINE_LINUX_DEFAULT=\"\"\n"
     )
     Path(os.path.join(root, "etc/dracut.conf.d/99-borked.conf")).write_text(
-        'hostonly="no"\nhostonly_cmdline="no"\n'
+        'hostonly="no"\nhostonly_cmdline="no"\ndracut_rescue_image="no"\n'
     )
 
     mounted = _bind(root)
