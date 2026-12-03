@@ -17,6 +17,16 @@ now_include="$(sha256sum /src/packages/include.list | awk '{print $1}')"
 now_exclude="$(sha256sum /src/packages/exclude.list | awk '{print $1}')"
 now_repos="$(find /src/repos -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}')"
 if [[ "$lock_release" != "$RELEASE" || "$lock_include" != "$now_include" || "$lock_exclude" != "$now_exclude" || "$lock_repos" != "$now_repos" ]]; then
+    [[ "$lock_release" == "$RELEASE" ]] || echo "Fedora release changed: $lock_release -> $RELEASE" >&2
+    for input in include exclude; do
+        locked="lock_$input"
+        current="now_$input"
+        if [[ "${!locked}" != "${!current}" ]]; then
+            echo "Changed packages/$input.list (current entries):" >&2
+            grep -vE '^[[:space:]]*(#|$)' "/src/packages/$input.list" >&2 || true
+        fi
+    done
+    [[ "$lock_repos" == "$now_repos" ]] || echo "Repository definitions changed in repos/" >&2
     echo "packages/lock is stale. Run just lock." >&2
     exit 1
 fi
@@ -54,7 +64,7 @@ cleanup() {
     if mountpoint -q "$mnt"; then umount "$mnt"; fi
     if [[ -n "$loop" ]]; then losetup -d "$loop"; fi
     rm -f "$img"
-    borked_chown /src/out /src/packages/lock
+    borked_chown /src/out
 }
 trap cleanup EXIT
 

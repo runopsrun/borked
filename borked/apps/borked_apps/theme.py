@@ -10,10 +10,13 @@ running session. `install` fetches an extra theme from the project repo.
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
+import fcntl
 import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -58,6 +61,8 @@ def run(argv: list[str]) -> int:
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--install", action="store_true")
     parser.add_argument("name", nargs="?")
+    if argv[:1] == ["apply"] and len(argv) == 2:
+        argv = argv[1:]
     args = parser.parse_args(argv)
 
     if args.help:
@@ -143,17 +148,6 @@ def _wallpaper_path(directory: Path) -> Path:
     return wallpaper
 
 
-def _write(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
-
-
-def _copy(src: Path, dest: Path) -> None:
-    if src.is_file():
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dest)
-
-
 def _hyprpaper_conf(wallpaper: Path) -> str:
     return (
         "splash = false\n\n"
@@ -172,18 +166,49 @@ def _apply(name: str) -> int:
     waybar = _config() / "waybar"
     wofi = _config() / "wofi"
 
-    _copy(directory / "colors.lua", hypr / "theme.lua")
-    _write(hypr / "theme-active", name + "\n")
-    _write(hypr / "hyprpaper.conf", _hyprpaper_conf(wallpaper))
-
+    files = {
+        hypr / "theme.lua": (directory / "colors.lua").read_bytes(),
+        hypr / "hyprpaper.conf": _hyprpaper_conf(wallpaper).encode(),
+    }
     lock = directory / "hyprlock.conf"
     if lock.is_file():
-        _write(hypr / "hyprlock.conf", lock.read_text().replace("%WALLPAPER%", str(wallpaper)))
+        files[hypr / "hyprlock.conf"] = lock.read_text().replace("%WALLPAPER%", str(wallpaper)).encode()
+    for source, dest in (("waybar.css", waybar / "style.css"), ("wofi.css", wofi / "style.css")):
+        if (directory / source).is_file():
+            files[dest] = (directory / source).read_bytes()
+    files[hypr / "theme-active"] = (name + "\n").encode()
 
-    _copy(directory / "waybar.css", waybar / "style.css")
-    _copy(directory / "wofi.css", wofi / "style.css")
+    hypr.mkdir(parents=True, exist_ok=True)
+    with (hypr / ".theme.lock").open("a") as guard, ExitStack() as cleanup:
+        fcntl.flock(guard, fcntl.LOCK_EX)
+        staged = []
+        for path, content in files.items():
+            dest = path.resolve()  # Keep user configuration symlinks intact.
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            tmp = Path(cleanup.enter_context(tempfile.TemporaryDirectory(dir=dest.parent)))
+            previous = None
+            if dest.exists():
+                previous = tmp / "previous"
+                shutil.copy2(dest, previous)
+            new = tmp / "new"
+            new.write_bytes(content)
+            if previous:
+                shutil.copymode(previous, new)
+            staged.append((dest, new, previous))
 
-    _reload()
+        changed = []
+        try:
+            for dest, new, previous in staged:
+                new.replace(dest)
+                changed.append((dest, previous))
+        except OSError:
+            for dest, previous in reversed(changed):
+                if previous is None:
+                    dest.unlink()
+                else:
+                    previous.replace(dest)
+            raise
+        _reload()
     print(say(THEME_APPLIED, name=name, label=_label(name)))
     return 0
 

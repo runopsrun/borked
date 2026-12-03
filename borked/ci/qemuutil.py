@@ -27,11 +27,11 @@ def qmp_powerdown(sock: Path) -> None:
         print(f"qmp powerdown failed: {exc}", flush=True)
 
 
-def boot(cmd: list[str], serial: Path, timeout: int, qmp: Path, expect: str | None = None) -> None:
+def boot(cmd: list[str], serial: Path, timeout: int, qmp: Path, expect: str | None = None, passphrase: str | None = None) -> None:
     serial.parent.mkdir(parents=True, exist_ok=True)
     print("+", " ".join(cmd), flush=True)
     with serial.open("w") as log:
-        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE if passphrase else None, stdout=log, stderr=subprocess.STDOUT)
         deadline = time.monotonic() + timeout
         code = None
         try:
@@ -39,7 +39,13 @@ def boot(cmd: list[str], serial: Path, timeout: int, qmp: Path, expect: str | No
                 code = proc.poll()
                 if expect:
                     try:
-                        if expect in serial.read_text(errors="replace"):
+                        output = serial.read_text(errors="replace")
+                        if passphrase and "Please enter passphrase for disk" in output:
+                            assert proc.stdin is not None
+                            proc.stdin.write(passphrase.encode() + b"\r")
+                            proc.stdin.flush()
+                            passphrase = None
+                        if expect in output:
                             # The greeter ignores the ACPI power button, so
                             # quit the VM once the serial log has the marker.
                             qmp_powerdown(qmp)
@@ -112,6 +118,7 @@ def base_cmd(qmp: Path, gui: bool) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--expect", help="substring that must appear in the serial log")
+    parser.add_argument("--unlock", action="store_true", help="Read test passphrase from stdin for the serial unlock prompt")
     parser.add_argument("--gui", action="store_true")
     parser.add_argument("--timeout", type=int, required=True)
     sub = parser.add_subparsers(dest="mode", required=True)
@@ -151,7 +158,7 @@ def main() -> int:
             "-device",
             "virtio-blk-pci,drive=disk,bootindex=2,serial=borked-target",
         ]
-    boot(cmd, Path(args.serial), args.timeout, qmp, args.expect)
+    boot(cmd, Path(args.serial), args.timeout, qmp, args.expect, sys.stdin.read() if args.unlock else None)
     if args.expect:
         text = Path(args.serial).read_text(errors="replace")
         if args.expect not in text:

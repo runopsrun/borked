@@ -97,26 +97,9 @@ def main() -> int:
     if args.skip_boot:
         print("borked test: install PASS (boot skipped)")
         return 0
-    if args.luks:
-        # LUKS prompts for a passphrase interactively in initramfs, so assert
-        # GRUB loaded the kernel and reached the cryptsetup passphrase prompt.
-        subprocess.run(
-            qemu
-            + [
-                "--expect",
-                "Please enter passphrase for disk",
-                "--timeout",
-                "300",
-                "disk",
-                str(DISK),
-                str(SERIAL_BOOT),
-            ],
-            check=True,
-        )
-        print("borked test (LUKS): PASS")
-        return 0
     subprocess.run(
         qemu
+        + (["--unlock"] if args.luks else [])
         + [
             "--expect",
             "borked-selfcheck: PASS",
@@ -126,6 +109,8 @@ def main() -> int:
             str(DISK),
             str(SERIAL_BOOT),
         ],
+        input=args.luks,
+        text=True,
         check=True,
     )
     print("borked test: PASS")

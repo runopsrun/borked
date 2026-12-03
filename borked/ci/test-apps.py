@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps"))
 sys.path.insert(0, str(ROOT / "installer"))
 
-from borked_apps import duo, install as apps_install  # noqa: E402
+from borked_apps import theme, duo, install as apps_install  # noqa: E402
 from borked_apps.__main__ import main  # noqa: E402
 from borked_apps.catalog import App, load  # noqa: E402
 from borked_apps.install import InstallError  # noqa: E402
@@ -23,6 +23,24 @@ from borked_install import bootloader, partition, receive, tui as install_tui  #
 
 
 class CatalogTest(unittest.TestCase):
+    def test_theme_write_failure_preserves_previous_theme(self):
+        shipped = ROOT / "branding/hypr/themes"
+        names = [entry["id"] for entry in json.loads((shipped / "index.json").read_text())]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(theme, "_home", return_value=Path(tmp)), mock.patch.object(theme, "SYSTEM_THEMES", shipped), mock.patch.object(theme, "_reload") as reload:
+            self.assertEqual(main(["theme", "apply", names[0]]), 0)
+            def configs():
+                return {p: p.read_bytes() for p in Path(tmp).rglob("*") if p.is_file()}
+            before = configs()
+            replace = Path.replace
+            def fail_marker(source, dest):
+                if dest.name == "theme-active":
+                    raise OSError("injected write failure")
+                return replace(source, dest)
+            with mock.patch.object(Path, "replace", fail_marker):
+                self.assertEqual(main(["theme", "apply", names[1]]), 1)
+            self.assertEqual(configs(), before)
+            reload.assert_called_once()
+
     def test_groups_and_kinds(self) -> None:
         apps = load()
         by_id = {app.id: app for app in apps}
