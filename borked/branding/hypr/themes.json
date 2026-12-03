@@ -1,0 +1,81 @@
+{
+  "borked": {
+    "label": "Borked",
+    "blurb": "The site's own black, raspberry, and purple.",
+    "accent": "#ff3d81",
+    "accent2": "#a14dff",
+    "bg": "#0b0a12",
+    "bg2": "#140b22",
+    "fg": "#f4f0ff",
+    "muted": "#8f88a8",
+    "rounding": 8,
+    "gaps_in": 4,
+    "gaps_out": 8,
+    "wallpaper": "../wallpaper.png"
+  },
+  "nord": {
+    "label": "Nord",
+    "blurb": "Arctic blue, low contrast, no drama.",
+    "accent": "#88c0d0",
+    "accent2": "#81a1c1",
+    "bg": "#2e3440",
+    "bg2": "#3b4252",
+    "fg": "#eceff4",
+    "muted": "#8fbcbb",
+    "rounding": 6,
+    "gaps_in": 4,
+    "gaps_out": 10
+  },
+  "catppuccin": {
+    "label": "Catppuccin",
+    "blurb": "Mocha. Pastel, warm, a little too nice.",
+    "accent": "#cba6f7",
+    "accent2": "#f5c2e7",
+    "bg": "#1e1e2e",
+    "bg2": "#313244",
+    "fg": "#cdd6f4",
+    "muted": "#a6adc8",
+    "rounding": 10,
+    "gaps_in": 6,
+    "gaps_out": 12
+  },
+  "gruvbox": {
+    "label": "Gruvbox",
+    "blurb": "Retro warm. Like a terminal from 2009.",
+    "accent": "#fabd2f",
+    "accent2": "#fe8019",
+    "bg": "#282828",
+    "bg2": "#3c3836",
+    "fg": "#ebdbb2",
+    "muted": "#928374",
+    "rounding": 4,
+    "gaps_in": 3,
+    "gaps_out": 6
+  },
+  "tokyo-night": {
+    "label": "Tokyo Night",
+    "blurb": "Neon over a near-black skyline.",
+    "accent": "#7aa2f7",
+    "accent2": "#bb9af7",
+    "bg": "#1a1b26",
+    "bg2": "#24283b",
+    "fg": "#c0caf5",
+    "muted": "#565f89",
+    "rounding": 8,
+    "gaps_in": 5,
+    "gaps_out": 9
+  },
+  "solarized": {
+    "label": "Solarized",
+    "blurb": "Ethan Schoonover's old friend. Warm, flat.",
+    "accent": "#b58900",
+    "accent2": "#2aa198",
+    "bg": "#002b36",
+    "bg2": "#073642",
+    "fg": "#eee8d5",
+    "muted": "#839496",
+    "rounding": 5,
+    "gaps_in": 4,
+    "gaps_out": 8
+  }
+}

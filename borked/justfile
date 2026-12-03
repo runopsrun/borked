@@ -14,7 +14,8 @@ lock:
     cd "{{justfile_directory()}}" && ./image/podman-run.sh ./image/lock.sh
 
 # Build the golden btrfs send stream.
-root: lock
+root:
+    cd "{{justfile_directory()}}" && ./image/podman-run.sh ./image/build-rpms.sh
     cd "{{justfile_directory()}}" && ./image/podman-run.sh --privileged ./image/build-root.sh
 
 # Build the hybrid installer ISO.

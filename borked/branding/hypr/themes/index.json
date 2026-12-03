@@ -1,0 +1,32 @@
+[
+  {
+    "id": "borked",
+    "label": "Borked",
+    "blurb": "The site's own black, raspberry, and purple."
+  },
+  {
+    "id": "nord",
+    "label": "Nord",
+    "blurb": "Arctic blue, low contrast, no drama."
+  },
+  {
+    "id": "catppuccin",
+    "label": "Catppuccin",
+    "blurb": "Mocha. Pastel, warm, a little too nice."
+  },
+  {
+    "id": "gruvbox",
+    "label": "Gruvbox",
+    "blurb": "Retro warm. Like a terminal from 2009."
+  },
+  {
+    "id": "tokyo-night",
+    "label": "Tokyo Night",
+    "blurb": "Neon over a near-black skyline."
+  },
+  {
+    "id": "solarized",
+    "label": "Solarized",
+    "blurb": "Ethan Schoonover's old friend. Warm, flat."
+  }
+]

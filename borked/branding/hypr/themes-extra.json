@@ -1,0 +1,41 @@
+{
+  "dracula": {
+    "label": "Dracula",
+    "blurb": "Vampire purple. Old reliable.",
+    "accent": "#bd93f9",
+    "accent2": "#ff79c6",
+    "bg": "#282a36",
+    "bg2": "#44475a",
+    "fg": "#f8f8f2",
+    "muted": "#6272a4",
+    "rounding": 8,
+    "gaps_in": 4,
+    "gaps_out": 8
+  },
+  "rose-pine": {
+    "label": "Rosé Pine",
+    "blurb": "Soft, warm, faintly pastel.",
+    "accent": "#c4a7e7",
+    "accent2": "#f6c177",
+    "bg": "#191724",
+    "bg2": "#26233a",
+    "fg": "#e0def4",
+    "muted": "#6e6a86",
+    "rounding": 10,
+    "gaps_in": 5,
+    "gaps_out": 10
+  },
+  "everforest": {
+    "label": "Everforest",
+    "blurb": "Mossy green, low contrast.",
+    "accent": "#a7c080",
+    "accent2": "#83c092",
+    "bg": "#1e2326",
+    "bg2": "#272e33",
+    "fg": "#d3c6aa",
+    "muted": "#859289",
+    "rounding": 6,
+    "gaps_in": 4,
+    "gaps_out": 9
+  }
+}

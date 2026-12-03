@@ -9,7 +9,7 @@ if [[ ! -s /src/out/borked-root.btrfs.zst ]]; then
     exit 1
 fi
 
-dnf_build -y install cpio zstd xorriso grub2-tools grub2-tools-extra grub2-efi-x64-modules grub2-pc-modules mtools
+dnf_build -y install cpio zstd xorriso grub2-tools grub2-tools-extra grub2-efi-x64-modules grub2-pc-modules mtools kmod
 
 live=/src/out/live-root
 # The filesystem package makes the installroot mode 0555, which blocks rm.
@@ -43,6 +43,24 @@ if [[ ! -e "$vmlinuz" ]]; then
     vmlinuz="$live/boot/vmlinuz-${kver}"
 fi
 cp "$vmlinuz" "$tree/vmlinuz"
+# Trim modules and files the offline text-mode installer never uses so GRUB
+# loads initrd.img quickly. GPU and network modules stay so tty1 still comes up.
+rm -f "$live/usr/lib/modules/${kver}/vmlinuz" "$live/boot/vmlinuz-${kver}"
+rm -rf \
+    "$live/usr/lib/sysimage" \
+    "$live/usr/share/locale" \
+    "$live/usr/share/i18n" \
+    "$live/usr/lib/modules/${kver}/kernel/sound" \
+    "$live/usr/lib/modules/${kver}/kernel/drivers/media" \
+    "$live/usr/lib/modules/${kver}/kernel/drivers/iio" \
+    "$live/usr/lib/modules/${kver}/kernel/drivers/hwmon" \
+    "$live/usr/lib/modules/${kver}/kernel/drivers/infiniband" \
+    "$live/usr/lib/modules/${kver}/kernel/drivers/bluetooth" \
+    "$live/usr/lib/modules/${kver}/kernel/drivers/accel" \
+    "$live/usr/lib/modules/${kver}/kernel/drivers/staging"
+rm -rf "$live"/usr/lib64/python3.*/{test,idlelib,tkinter,turtledemo,ensurepip,pydoc_data}
+find "$live/usr/lib64" -name '__pycache__' -type d -exec rm -rf {} + 2>/dev/null || true
+depmod -b "$live" "$kver"
 (
     cd "$live"
     find . \( -path ./proc -o -path ./sys -o -path ./dev -o -path ./run -o -path ./boot -o -path ./var/cache \) -prune -o -print

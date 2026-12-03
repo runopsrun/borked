@@ -1,0 +1,17 @@
+[
+  {
+    "id": "dracula",
+    "label": "Dracula",
+    "blurb": "Vampire purple. Old reliable."
+  },
+  {
+    "id": "rose-pine",
+    "label": "Ros\u00e9 Pine",
+    "blurb": "Soft, warm, faintly pastel."
+  },
+  {
+    "id": "everforest",
+    "label": "Everforest",
+    "blurb": "Mossy green, low contrast."
+  }
+]

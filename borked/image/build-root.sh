@@ -17,6 +17,16 @@ now_include="$(sha256sum /src/packages/include.list | awk '{print $1}')"
 now_exclude="$(sha256sum /src/packages/exclude.list | awk '{print $1}')"
 now_repos="$(find /src/repos -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}')"
 if [[ "$lock_release" != "$RELEASE" || "$lock_include" != "$now_include" || "$lock_exclude" != "$now_exclude" || "$lock_repos" != "$now_repos" ]]; then
+    [[ "$lock_release" == "$RELEASE" ]] || echo "Fedora release changed: $lock_release -> $RELEASE" >&2
+    for input in include exclude; do
+        locked="lock_$input"
+        current="now_$input"
+        if [[ "${!locked}" != "${!current}" ]]; then
+            echo "Changed packages/$input.list (current entries):" >&2
+            grep -vE '^[[:space:]]*(#|$)' "/src/packages/$input.list" >&2 || true
+        fi
+    done
+    [[ "$lock_repos" == "$now_repos" ]] || echo "Repository definitions changed in repos/" >&2
     echo "packages/lock is stale. Run just lock." >&2
     exit 1
 fi
@@ -54,7 +64,7 @@ cleanup() {
     if mountpoint -q "$mnt"; then umount "$mnt"; fi
     if [[ -n "$loop" ]]; then losetup -d "$loop"; fi
     rm -f "$img"
-    borked_chown /src/out /src/packages/lock
+    borked_chown /src/out
 }
 trap cleanup EXIT
 
@@ -66,7 +76,7 @@ mkdir -p "$mnt"
 mount -o compress-force=zstd:3 "$loop" "$mnt"
 btrfs subvolume create "$sysroot"
 install -d "$sysroot/etc/dracut.conf.d"
-printf '%s\n' 'hostonly="no"' 'hostonly_cmdline="no"' >"$sysroot/etc/dracut.conf.d/99-borked.conf"
+printf '%s\n' 'hostonly="no"' 'hostonly_cmdline="no"' 'dracut_rescue_image="no"' >"$sysroot/etc/dracut.conf.d/99-borked.conf"
 
 mapfile -t packages < <(grep -vE '^[[:space:]]*(#|$)' /src/packages/lock)
 mapfile -t excludes < <(grep -vE '^[[:space:]]*(#|$)' /src/packages/exclude.list)
@@ -193,8 +203,12 @@ rm -f "$sysroot/var/lib/dbus/machine-id"
 if [[ -f "$sysroot/etc/resolv.conf" && ! -L "$sysroot/etc/resolv.conf" ]]; then
     rm -f "$sysroot/etc/resolv.conf"
 fi
-rm -rf "$sysroot/var/cache/libdnf5" "$sysroot/var/cache/dnf" "$sysroot/var/log"
-install -d "$sysroot/var/log"
+rm -rf "$sysroot/var/cache/libdnf5" "$sysroot/var/cache/dnf"
+if [[ -d "$sysroot/var/log" ]]; then
+    find "$sysroot/var/log" -type f -delete
+else
+    install -d "$sysroot/var/log"
+fi
 
 if ! grep -q '^SELINUX=enforcing$' "$sysroot/etc/selinux/config"; then
     echo "SELinux config is not enforcing" >&2
@@ -206,6 +220,8 @@ systemctl --root="$sysroot" enable cosmic-greeter.service
 systemctl --root="$sysroot" enable cosmic-greeter-daemon.service
 systemctl --root="$sysroot" enable NetworkManager.service
 systemctl --root="$sysroot" enable bluetooth.service
+systemctl --root="$sysroot" disable NetworkManager-wait-online.service || true
+systemctl --root="$sysroot" disable flatpak-add-fedora-repos.service || true
 systemctl --root="$sysroot" set-default graphical.target
 
 install -D -m 0644 /src/repos/flathub.flatpakrepo "$sysroot/usr/share/borked/flathub.flatpakrepo"
@@ -249,17 +265,21 @@ btrfs property set "$sysroot" ro false
 stream_sha="$(sha256sum /src/out/borked-root.btrfs.zst | awk '{print $1}')"
 lock_sha="$(sha256sum /src/packages/lock | awk '{print $1}')"
 count="$(grep -Ecve '^[[:space:]]*(#|$)' /src/packages/lock || true)"
-python3 - "$stream_sha" "$lock_sha" "$count" "$variant" <<'PY'
+signed=0
+if [[ -n "${BORKED_RELEASE_KEY:-}" ]]; then
+    signed=1
+fi
+python3 - "$stream_sha" "$lock_sha" "$count" "$variant" "$signed" <<'PY'
 import json, sys
 from pathlib import Path
-stream, lock, count, variant = sys.argv[1:]
+stream, lock, count, variant, signed = sys.argv[1:]
 Path("/src/out/manifest.json").write_text(json.dumps({
     "fedora_release": int(open("/src/release/fedora").read()),
     "variant": variant,
     "package_count": int(count),
     "lock_sha256": lock,
     "stream_sha256": stream,
-    "signed": False,
+    "signed": signed == "1",
 }, indent=2) + "\n")
 PY
 echo "stream sha256 ${stream_sha}"
